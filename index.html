@@ -72,8 +72,8 @@
 
     <fieldset><legend>Contratante</legend>
       <div class="acoes" style="margin:0 0 6px">
-        <button type="button" class="sec" onclick="meusDados('pf')">Usar meus dados (Rachel – PF)</button>
-        <button type="button" class="sec" onclick="meusDados('pj')">Usar minha empresa (RR Soluções)</button>
+        <button type="button" class="sec" onclick="usarPerfil('cte')">Usar meu perfil</button>
+        <button type="button" class="sec" onclick="salvarPerfil('cte')">Salvar estes dados como meu perfil</button>
       </div>
       <div class="grade">
         <div><label>Tipo</label><select name="cte_tipo"><option value="pf">Pessoa física</option><option value="pj">Pessoa jurídica</option></select></div>
@@ -93,8 +93,8 @@
 
     <fieldset><legend>Contratado(a) – prestador(a) do serviço</legend>
       <div class="acoes" style="margin:0 0 6px">
-        <button type="button" class="sec" onclick="meusDados('cdapf')">Sou eu a prestadora (Rachel – PF)</button>
-        <button type="button" class="sec" onclick="meusDados('cdapj')">Prestadora: RR Soluções</button>
+        <button type="button" class="sec" onclick="usarPerfil('cda')">Usar meu perfil</button>
+        <button type="button" class="sec" onclick="salvarPerfil('cda')">Salvar estes dados como meu perfil</button>
       </div>
       <div class="grade">
         <div><label>Tipo</label><select name="cda_tipo"><option value="pf">Pessoa física (autônomo)</option><option value="pj">Pessoa jurídica / MEI</option></select></div>
@@ -137,13 +137,25 @@
 </main>
 
 <script>
-/* ===== Dados fixos da usuária (botões "Usar meus dados") ===== */
-const MEUS = {
-  pf: { cte_tipo:'pf', cte_nome:'Rachel Ingrid Pereira da Rocha Jannuzzi', cte_prof:'fisioterapeuta' },
-  pj: { cte_tipo:'pj', cte_nome:'RR Soluções em Saúde', cte_doc:'10.898.428/0001-57', cte_rep:'Rachel Ingrid Pereira da Rocha Jannuzzi' },
-  cdapf: { cda_tipo:'pf', cda_nome:'Rachel Ingrid Pereira da Rocha Jannuzzi', cda_prof:'fisioterapeuta', fi_crefito:'CREFITO-2 46655-F' },
-  cdapj: { cda_tipo:'pj', cda_nome:'RR Soluções em Saúde', cda_doc:'10.898.428/0001-57', cda_rep:'Rachel Ingrid Pereira da Rocha Jannuzzi', fi_crefito:'Rachel Ingrid Pereira da Rocha Jannuzzi – CREFITO-2 46655-F' }
-};
+/* ===== Perfil do usuário: salvo apenas neste aparelho (localStorage) ===== */
+const CHAVE_PERFIL = 'contratos_perfil';
+const CAMPOS_PARTE = ['tipo','nome','doc','rg','nac','civil','prof','rep','repcpf','end','tel','email','pix'];
+function salvarPerfil(p){
+  const perfil = {};
+  for (const c of CAMPOS_PARTE) { const el = f.elements[p+'_'+c]; if (el && el.value.trim()) perfil[c] = el.value; }
+  if (f.elements['fi_crefito'] && f.elements['fi_crefito'].value.trim()) perfil.registro = f.elements['fi_crefito'].value;
+  if (!perfil.nome) { alert('Preencha ao menos o nome antes de salvar o perfil.'); return; }
+  try { localStorage.setItem(CHAVE_PERFIL, JSON.stringify(perfil)); alert('Perfil salvo neste aparelho.'); } catch(e){ alert('Não foi possível salvar neste navegador.'); }
+}
+function usarPerfil(p){
+  let perfil = null; try { perfil = JSON.parse(localStorage.getItem(CHAVE_PERFIL)); } catch(e){}
+  if (!perfil) { alert('Nenhum perfil salvo neste aparelho. Preencha seus dados e toque em "Salvar estes dados como meu perfil".'); return; }
+  for (const [c,val] of Object.entries(perfil)) {
+    const el = c==='registro' ? f.elements['fi_crefito'] : f.elements[p+'_'+c];
+    if (el) el.value = val;
+  }
+  atualizar();
+}
 
 /* ===== Campos específicos de cada modelo ===== */
 const CAMPOS = {
@@ -556,7 +568,6 @@ function checarDias(){
   a.style.display = n >= 3 ? 'block' : 'none';
   a.innerHTML = `<b>Atenção:</b> ${n} dias por semana caracteriza <b>empregada doméstica</b> (LC 150/2015), não diarista. Nesse caso o correto é registro em carteira pelo eSocial Doméstico; este contrato de prestação de serviço não afasta o vínculo.`;
 }
-function meusDados(t){ preencher(MEUS[t]); atualizar(); }
 function salvar(){ try { localStorage.setItem(CHAVE, JSON.stringify(Object.fromEntries(new FormData(f)))); } catch(e){} }
 function refazer(){ if(!editado || confirm('Refazer o texto a partir dos dados? As edições feitas no texto serão perdidas.')){ editado=false; document.getElementById('avisoEdit').style.display='none'; atualizar(); } }
 function limpar(){ if(confirm('Apagar todos os dados?')){ try{localStorage.removeItem(CHAVE);}catch(e){} location.reload(); } }
