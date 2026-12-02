@@ -62,6 +62,7 @@
       <option value="cuidador">Prestação de serviço de cuidador(a)</option>
       <option value="obra">Empreitada de mão de obra (pedreiro, bombeiro hidráulico, reformas)</option>
       <option value="domestica">Prestação de serviços domésticos (diarista)</option>
+      <option value="fisio">Fisioterapia motora e/ou respiratória</option>
     </select>
   </section>
 
@@ -91,6 +92,10 @@
     </fieldset>
 
     <fieldset><legend>Contratado(a) – prestador(a) do serviço</legend>
+      <div class="acoes" style="margin:0 0 6px">
+        <button type="button" class="sec" onclick="meusDados('cdapf')">Sou eu a prestadora (Rachel – PF)</button>
+        <button type="button" class="sec" onclick="meusDados('cdapj')">Prestadora: RR Soluções</button>
+      </div>
       <div class="grade">
         <div><label>Tipo</label><select name="cda_tipo"><option value="pf">Pessoa física (autônomo)</option><option value="pj">Pessoa jurídica / MEI</option></select></div>
         <div><label>Nome / Razão social</label><input name="cda_nome"></div>
@@ -135,7 +140,9 @@
 /* ===== Dados fixos da usuária (botões "Usar meus dados") ===== */
 const MEUS = {
   pf: { cte_tipo:'pf', cte_nome:'Rachel Ingrid Pereira da Rocha Jannuzzi', cte_prof:'fisioterapeuta' },
-  pj: { cte_tipo:'pj', cte_nome:'RR Soluções em Saúde', cte_doc:'10.898.428/0001-57', cte_rep:'Rachel Ingrid Pereira da Rocha Jannuzzi' }
+  pj: { cte_tipo:'pj', cte_nome:'RR Soluções em Saúde', cte_doc:'10.898.428/0001-57', cte_rep:'Rachel Ingrid Pereira da Rocha Jannuzzi' },
+  cdapf: { cda_tipo:'pf', cda_nome:'Rachel Ingrid Pereira da Rocha Jannuzzi', cda_prof:'fisioterapeuta', fi_crefito:'CREFITO-2 46655-F' },
+  cdapj: { cda_tipo:'pj', cda_nome:'RR Soluções em Saúde', cda_doc:'10.898.428/0001-57', cda_rep:'Rachel Ingrid Pereira da Rocha Jannuzzi', fi_crefito:'Rachel Ingrid Pereira da Rocha Jannuzzi – CREFITO-2 46655-F' }
 };
 
 /* ===== Campos específicos de cada modelo ===== */
@@ -234,6 +241,53 @@ CAMPOS.domestica = `
       <div><label>Data de início</label><input name="dm_dtini" type="date"></div>
     </div></fieldset>`;
 
+const MOTORA = [
+  ['m_cinesio','cinesioterapia ativa, ativo-assistida e passiva'],['m_fort','fortalecimento muscular'],['m_along','alongamento e manutenção de amplitude de movimento'],
+  ['m_marcha','treino de marcha e uso de dispositivos auxiliares'],['m_equil','treino de equilíbrio e prevenção de quedas'],['m_transf','treino de transferências e mudanças de posição'],
+  ['m_mob','mobilização articular e técnicas manuais'],['m_eletro','eletroterapia e recursos analgésicos'],['m_posic','posicionamento e prevenção de lesão por pressão'],
+  ['m_neuro','reabilitação neurofuncional']
+];
+const RESP = [
+  ['r_higiene','técnicas de higiene brônquica e remoção de secreção'],['r_reexp','técnicas de reexpansão pulmonar'],['r_tmr','treinamento muscular respiratório'],
+  ['r_aspir','aspiração de vias aéreas'],['r_o2','monitorização e ajuste de oxigenoterapia conforme prescrição'],['r_vni','ventilação não invasiva'],
+  ['r_tqt','manejo de traqueostomia'],['r_vm','acompanhamento de ventilação mecânica domiciliar'],['r_sinais','monitorização de oximetria e sinais vitais']
+];
+CAMPOS.fisio = `
+    <fieldset><legend>Paciente</legend><div class="grade">
+      <div><label>Nome do paciente</label><input name="fi_pac"></div>
+      <div><label>Nascimento</label><input name="fi_nasc" type="date"></div>
+      <div><label>CPF do paciente</label><input name="fi_cpf"></div>
+      <div><label>Contratante é</label><select name="fi_rel"><option value="o próprio paciente">O próprio paciente</option><option value="responsável pelo paciente">Responsável</option><option value="curador(a) do paciente">Curador(a)</option></select></div>
+      <div class="largo"><label>Diagnóstico / indicação clínica</label><input name="fi_diag"></div>
+      <div><label>Médico assistente (se houver)</label><input name="fi_med"></div>
+      <div><label>Registro do(a) fisioterapeuta responsável</label><input name="fi_crefito" placeholder="Nome – CREFITO-2 nº"></div>
+    </div></fieldset>
+    <fieldset><legend>Modalidade e condutas</legend>
+      ${ck('fi_mot','<b>Fisioterapia motora</b>')}
+      <div class="grade" style="margin-left:18px">${MOTORA.map(([k,t])=>ck(k, t.charAt(0).toUpperCase()+t.slice(1))).join('')}</div>
+      ${ck('fi_resp','<b>Fisioterapia respiratória</b>')}
+      <div class="grade" style="margin-left:18px">${RESP.map(([k,t])=>ck(k, t.charAt(0).toUpperCase()+t.slice(1))).join('')}</div>
+      ${ck('fi_orient','Orientação e treinamento de familiares/cuidadores')}
+      <label>Outras condutas (uma por linha)</label><textarea name="fi_outras"></textarea>
+      <label>Objetivos terapêuticos (um por linha)</label><textarea name="fi_obj" placeholder="Melhorar a independência nas transferências&#10;Reduzir secreção e episódios de infecção respiratória"></textarea>
+    </fieldset>
+    <fieldset><legend>Atendimento</legend><div class="grade">
+      <div><label>Local</label><select name="fi_local"><option value="no domicílio do paciente">Domicílio</option><option value="no consultório do(a) CONTRATADO(A)">Consultório</option><option value="em ambiente hospitalar">Hospital</option></select></div>
+      <div><label>Endereço do atendimento</label><input name="fi_end"></div>
+      <div><label>Sessões por semana</label><input name="fi_freq" type="number" value="3"></div>
+      <div><label>Dias / horários previstos</label><input name="fi_dias" placeholder="seg, qua e sex, 14h"></div>
+      <div><label>Duração mínima da sessão (min)</label><input name="fi_dur" type="number" value="45" min="45"></div>
+      <div><label>Reavaliação a cada (sessões)</label><input name="fi_reav" type="number" value="10"></div>
+      <div><label>WhatsApp para avisos</label><input name="fi_whats"></div>
+      <div><label>Data de início</label><input name="fi_ini" type="date"></div>
+    </div></fieldset>
+    <fieldset><legend>Valores</legend><div class="grade">
+      <div><label>Valor por sessão (R$)</label><input name="fi_val"></div>
+      <div><label>Pagamento</label><select name="fi_pag"><option>ao final de cada sessão</option><option>semanalmente</option><option>mensalmente, até o dia 5 do mês seguinte</option><option>antecipadamente, por pacote de sessões</option></select></div>
+      <div><label>Avaliação inicial</label><select name="fi_aval"><option value="cobrada como uma sessão">Cobrada como sessão</option><option value="sem custo adicional">Sem custo</option></select></div>
+      <div><label>Antecedência para desmarcar (horas)</label><input name="fi_aviso" type="number" value="12"></div>
+    </div></fieldset>`;
+
 /* ===== Textos dos contratos ===== */
 const f = document.getElementById('f');
 const CHAVE = 'contratos_v2';
@@ -319,6 +373,63 @@ ${assinaturas}
 <p><b>Contatos de emergência:</b> ${v('a_contato')}</p>
 <p><b>Materiais fornecidos pelo(a) CONTRATANTE:</b> ${v('materiais')}</p>
 <div class="ass"><div>CONTRATANTE</div><div>CONTRATADO(A)</div></div>`;
+  }
+
+  if (d.modelo === 'fisio') {
+    const sel = arr => arr.filter(([k])=>d[k]).map(([,t])=>t);
+    const outras = tem('fi_outras') ? esc(d.fi_outras).split('\n').map(s=>s.trim()).filter(Boolean) : [];
+    const mods = [d.fi_mot?'motora':'', d.fi_resp?'respiratória':''].filter(Boolean).join(' e ') || '<span class="vazio">[modalidade]</span>';
+    const cond = [];
+    if (d.fi_mot) cond.push(`<p><b>Fisioterapia motora:</b> ${sel(MOTORA).join('; ') || 'condutas definidas na avaliação inicial'}.</p>`);
+    if (d.fi_resp) cond.push(`<p><b>Fisioterapia respiratória:</b> ${sel(RESP).join('; ') || 'condutas definidas na avaliação inicial'}.</p>`);
+    if (d.fi_orient) cond.push('<p><b>Orientação:</b> orientação e treinamento de familiares e cuidadores para continuidade do cuidado.</p>');
+    if (outras.length) cond.push(`<p><b>Outras condutas:</b> ${outras.join('; ')}.</p>`);
+    const dur = Math.max(45, parseInt(d.fi_dur)||45);
+    const fiscal = d.cda_tipo==='pj'
+      ? 'nota fiscal de serviço eletrônica (NFS-e) emitida pela CONTRATADA'
+      : 'recibo emitido pelo aplicativo Receita Saúde da Receita Federal, em nome do paciente e com indicação do pagador';
+    return `
+<h1>Contrato de Prestação de Serviços de Fisioterapia</h1>
+${parte('cte','CONTRATANTE')}
+${parte('cda','CONTRATADO(A)')}
+<p><b>PACIENTE:</b> ${v('fi_pac')}, nascido(a) em ${v('fi_nasc', dataBR)}, CPF nº ${v('fi_cpf')}, sendo o(a) CONTRATANTE ${v('fi_rel')}.</p>
+<p><b>FISIOTERAPEUTA RESPONSÁVEL:</b> ${v('fi_crefito')}.</p>
+
+<h3>Cláusula 1 – Do objeto</h3>
+<p>1.1. Prestação de serviços de fisioterapia ${mods}, ${v('fi_local')}${tem('fi_end')?', em '+esc(d.fi_end):''}, ao(à) PACIENTE, com indicação clínica de ${v('fi_diag')}${tem('fi_med')?', sob acompanhamento médico de '+esc(d.fi_med):''}.</p>
+<p>1.2. O atendimento seguirá o Código de Ética e Deontologia da Fisioterapia (Resolução COFFITO nº 424/2013), cabendo ao(à) fisioterapeuta a autonomia na definição do diagnóstico cinético-funcional, das condutas e da alta.</p>
+
+<h3>Cláusula 2 – Do plano terapêutico</h3>
+<p>2.1. Antes do início será realizada avaliação fisioterapêutica (${v('fi_aval')}), da qual resultam os objetivos e as condutas abaixo, que poderão ser ajustados conforme a evolução do(a) PACIENTE:</p>
+${cond.join('') || '<p><span class="vazio">[condutas]</span></p>'}
+<p><b>Objetivos terapêuticos:</b><br>${lista('fi_obj')}</p>
+<p>2.2. Haverá reavaliação a cada ${v('fi_reav')} sessões, com registro em prontuário e informação ao(à) CONTRATANTE sobre a evolução.</p>
+<p>2.3. O(A) CONTRATANTE declara ter sido informado(a) sobre os objetivos, benefícios e riscos das condutas, e autoriza sua realização. O resultado depende da condição clínica do(a) PACIENTE, não havendo garantia de cura ou de prazo de recuperação.</p>
+
+<h3>Cláusula 3 – Da frequência e duração</h3>
+<p>3.1. Serão realizadas ${v('fi_freq')} sessões por semana, previstas para ${v('fi_dias')}, a partir de ${v('fi_ini', dataBR)}.</p>
+<p>3.2. Cada sessão terá duração mínima de ${dur} (${dur===45?'quarenta e cinco':esc(String(dur))}) minutos de assistência efetiva ao(à) PACIENTE.</p>
+<p>3.3. Atrasos do(a) PACIENTE ou impedimentos do local não prorrogam o horário reservado. Atrasos do(a) CONTRATADO(A) serão compensados na mesma sessão ou em data acordada.</p>
+
+<h3>Cláusula 4 – Das ausências e cancelamentos</h3>
+<p>4.1. As desmarcações deverão ser comunicadas por mensagem de WhatsApp${tem('fi_whats')?' para o número '+esc(d.fi_whats):''}, com antecedência mínima de ${v('fi_aviso')} horas do horário agendado.</p>
+<p>4.2. A ausência não comunicada nesse prazo será cobrada integralmente como sessão realizada, salvo intercorrência de saúde do(a) PACIENTE (como febre, piora clínica, ida a pronto-socorro ou internação), informada assim que possível.</p>
+<p>4.3. Ocorrendo 3 (três) ausências em um período inferior a 30 (trinta) dias, ainda que justificadas por motivo de saúde, será cobrado o valor integral de 1 (uma) sessão, independentemente do motivo, a título de reserva de agenda.</p>
+<p>4.4. As sessões canceladas pelo(a) CONTRATADO(A) serão repostas em data acordada, sem custo, ou não serão cobradas.</p>
+
+<h3>Cláusula 5 – Do valor e documento fiscal</h3>
+<p>5.1. Valor de R$ ${v('fi_val')} por sessão, pago ${v('fi_pag')}, ${tem('cda_pix')?'via PIX para '+esc(d.cda_pix):'via PIX ou transferência'}.</p>
+<p>5.2. Para cada pagamento será emitido(a) ${fiscal}, documento válido para dedução no Imposto de Renda e para pedidos de reembolso a planos de saúde.</p>
+<p>5.3. O valor poderá ser reajustado anualmente, mediante comunicação prévia de 30 (trinta) dias.</p>
+
+<h3>Cláusula 6 – Das obrigações</h3>
+<p>6.1. O(A) CONTRATADO(A) se obriga a: (a) prestar o atendimento com técnica, zelo e pontualidade; (b) manter prontuário atualizado, acessível ao(à) PACIENTE ou responsável; (c) comunicar ao(à) CONTRATANTE e, quando necessário, à equipe médica qualquer alteração relevante; (d) em intercorrência grave durante a sessão, prestar o primeiro atendimento e acionar o SAMU (192).</p>
+<p>6.2. O(A) CONTRATANTE se obriga a: (a) informar diagnósticos, exames, medicações e alterações de saúde; (b) ${d.fi_local==='no domicílio do paciente'?'garantir ambiente adequado e seguro no domicílio, e a presença de um responsável quando o paciente não puder decidir por si; (c)':'(c)'} seguir as orientações domiciliares; (d) efetuar os pagamentos em dia.</p>
+
+<h3>Cláusula 7 – Da vigência e rescisão</h3>
+<p>Contrato por prazo indeterminado, podendo ser encerrado por qualquer das partes mediante aviso de 7 (sete) dias, quitando-se as sessões realizadas. A alta fisioterapêutica encerra o contrato automaticamente.</p>
+${comuns(8).replace(/de prestação de serviços autônomos[^<]*?\.<\/p>/, 'de prestação de serviços profissionais autônomos, regido pelos arts. 593 a 609 do Código Civil e pelo Código de Defesa do Consumidor, não gerando vínculo empregatício.</p>').replace(/<p>8\.2\.[^]*?<\/p>/, '')}
+${assinaturas}`;
   }
 
   if (d.modelo === 'domestica') {
