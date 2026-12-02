@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerador de Contratos – Cuidador Domiciliar</title>
+<style>
+  :root { --azul:#1d4e89; --cinza:#f3f5f8; --borda:#cfd6df; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, Arial, sans-serif; background:var(--cinza); color:#1a1a1a; }
+  header { background:var(--azul); color:#fff; padding:14px 18px; }
+  header h1 { margin:0; font-size:1.15rem; }
+  header p { margin:4px 0 0; font-size:.85rem; opacity:.9; }
+  main { max-width:1200px; margin:auto; padding:14px; display:grid; gap:16px; grid-template-columns: 1fr; }
+  @media (min-width: 960px) { main { grid-template-columns: 420px 1fr; } }
+  form { background:#fff; border:1px solid var(--borda); border-radius:8px; padding:12px; }
+  fieldset { border:1px solid var(--borda); border-radius:6px; margin:0 0 12px; padding:8px 10px; }
+  legend { font-weight:600; color:var(--azul); padding:0 4px; }
+  label { display:block; font-size:.82rem; margin:6px 0 2px; }
+  input, select, textarea { width:100%; padding:7px; border:1px solid var(--borda); border-radius:4px; font:inherit; font-size:.9rem; }
+  textarea { min-height:56px; resize:vertical; }
+  .linha { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .botoes { position:sticky; bottom:0; background:#fff; padding:8px 0; display:flex; gap:8px; flex-wrap:wrap; }
+  button { border:0; border-radius:5px; padding:10px 14px; font-weight:600; cursor:pointer; }
+  .prim { background:var(--azul); color:#fff; flex:1; }
+  .sec { background:#e4e8ee; }
+  #previa { background:#fff; border:1px solid var(--borda); border-radius:8px; padding:28px 34px; }
+  .doc { font-family: "Times New Roman", Times, serif; font-size:12pt; line-height:1.45; text-align:justify; }
+  .doc h1 { text-align:center; font-size:14pt; text-transform:uppercase; margin:0 0 16px; }
+  .doc h2 { font-size:12pt; margin:16px 0 6px; text-transform:uppercase; }
+  .doc p { margin:0 0 7px; }
+  .doc .vazio { background:#fff3b0; padding:0 2px; }
+  .ass { margin-top:36px; }
+  .ass div { margin-top:34px; border-top:1px solid #000; width:70%; padding-top:3px; font-size:11pt; }
+  .quebra { page-break-before: always; }
+  @media print {
+    @page { size:A4; margin:2cm; }
+    header, form { display:none !important; }
+    body, main { background:#fff; display:block; padding:0; margin:0; max-width:none; }
+    #previa { border:0; padding:0; }
+    .doc .vazio { background:none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Gerador de Contratos – Cuidador Domiciliar (Empresa)</h1>
+  <p>Preencha as lacunas → confira a prévia → "Gerar PDF" e escolha "Salvar como PDF". Funciona offline; os dados ficam só neste aparelho.</p>
+</header>
+
+<main>
+<form id="f" autocomplete="off">
+  <fieldset><legend>Contratante</legend>
+    <label>Nome completo</label><input name="cte_nome">
+    <div class="linha">
+      <div><label>Nacionalidade</label><input name="cte_nac" value="brasileira"></div>
+      <div><label>Estado civil</label><input name="cte_civil"></div>
+    </div>
+    <div class="linha">
+      <div><label>RG</label><input name="cte_rg"></div>
+      <div><label>CPF</label><input name="cte_cpf"></div>
+    </div>
+    <label>Profissão</label><input name="cte_prof">
+    <label>Endereço completo</label><input name="cte_end">
+    <label>Qualidade</label>
+    <select name="cte_qual">
+      <option value="familiar responsável pelo BENEFICIÁRIO">Familiar responsável</option>
+      <option value="curador(a) provisório(a) do BENEFICIÁRIO">Curador(a) provisório(a)</option>
+      <option value="curador(a) definitivo(a) do BENEFICIÁRIO">Curador(a) definitivo(a)</option>
+      <option value="o(a) próprio(a) BENEFICIÁRIO(a)">O próprio beneficiário</option>
+    </select>
+    <label>Nº do processo de curatela (se houver)</label><input name="cte_proc">
+  </fieldset>
+
+  <fieldset><legend>Beneficiário (paciente)</legend>
+    <label>Nome completo</label><input name="ben_nome">
+    <div class="linha">
+      <div><label>Nascimento</label><input name="ben_nasc" type="date"></div>
+      <div><label>CPF</label><input name="ben_cpf"></div>
+    </div>
+    <label>Endereço do atendimento</label><input name="ben_end">
+  </fieldset>
+
+  <fieldset><legend>Contratada (empresa)</legend>
+    <label>Razão social</label><input name="cda_razao">
+    <label>CNPJ</label><input name="cda_cnpj" placeholder="00.000.000/0000-00">
+    <label>Endereço da sede</label><input name="cda_end">
+    <div class="linha">
+      <div><label>Representante</label><input name="cda_rep"></div>
+      <div><label>Cargo</label><input name="cda_cargo"></div>
+    </div>
+    <div class="linha">
+      <div><label>Responsável técnico(a)</label><input name="rt_nome"></div>
+      <div><label>COREN-RJ nº</label><input name="rt_coren"></div>
+    </div>
+    <label>Telefone 24h</label><input name="cda_tel">
+  </fieldset>
+
+  <fieldset><legend>Jornada e escala</legend>
+    <label>Modalidade</label>
+    <select name="jor_mod"><option>8 (oito) horas</option><option>12 (doze) horas</option><option>24 (vinte e quatro) horas</option></select>
+    <label>Dias da semana</label><input name="jor_dias" placeholder="ex.: segunda, quarta e sexta">
+    <div class="linha">
+      <div><label>Início</label><input name="jor_ini" type="time"></div>
+      <div><label>Término</label><input name="jor_fim" type="time"></div>
+    </div>
+    <div class="linha">
+      <div><label>Prazo p/ substituto (h)</label><input name="sub_h" type="number" value="2"></div>
+      <div><label>Tolerância atraso (min)</label><input name="atr_min" type="number" value="30"></div>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Valores e prazos</legend>
+    <div class="linha">
+      <div><label>Valor mensal (R$)</label><input name="val" placeholder="3.050,00"></div>
+      <div><label>Vencimento (dia)</label><input name="venc" type="number" min="1" max="31"></div>
+    </div>
+    <label>Valor por extenso</label><input name="val_ext">
+    <label>Forma de pagamento</label><input name="pag" value="PIX, transferência ou boleto">
+    <div class="linha">
+      <div><label>Índice de reajuste</label><input name="indice" value="IPCA/IBGE"></div>
+      <div><label>Acompanhante hospitalar (R$/plantão)</label><input name="val_hosp"></div>
+    </div>
+    <div class="linha">
+      <div><label>Vigência (meses)</label><input name="vig" type="number" value="12"></div>
+      <div><label>Data de início</label><input name="dt_ini" type="date"></div>
+    </div>
+    <div class="linha">
+      <div><label>Aviso prévio (dias)</label><input name="aviso" type="number" value="15"></div>
+      <div><label>Supervisão RT (vezes/mês)</label><input name="sup" type="number" value="1"></div>
+    </div>
+    <label>Cidade de assinatura</label><input name="cidade" value="Rio de Janeiro">
+  </fieldset>
+
+  <fieldset><legend>Anexo I – Plano de cuidado</legend>
+    <label>Diagnósticos / condições</label><textarea name="a_diag"></textarea>
+    <label>Grau de dependência</label><input name="a_dep">
+    <label>Riscos (queda, broncoaspiração, lesão por pressão…)</label><input name="a_risco">
+    <label>Dieta / consistência / restrições</label><input name="a_dieta">
+    <label>Medicações (nome – dose – horário), uma por linha</label><textarea name="a_med"></textarea>
+    <label>Mudança de decúbito / mobilização</label><input name="a_mob" value="Mudança de decúbito a cada 2 horas">
+    <label>Rotina diária</label><textarea name="a_rot"></textarea>
+    <label>Sinais de alarme</label><input name="a_alarme">
+    <label>Equipe externa (médico, fisio, fono)</label><input name="a_equipe">
+    <label>Contatos de emergência / hospital de referência</label><input name="a_contato">
+  </fieldset>
+
+  <fieldset><legend>Anexo II – Materiais do contratante</legend>
+    <textarea name="materiais">Fraldas, lenços umedecidos, creme de barreira, itens de higiene pessoal, dieta, medicações.</textarea>
+  </fieldset>
+
+  <div class="botoes">
+    <button type="button" class="prim" onclick="window.print()">Gerar PDF</button>
+    <button type="button" class="sec" onclick="limpar()">Limpar</button>
+  </div>
+</form>
+
+<section id="previa"><div class="doc" id="doc"></div></section>
+</main>
+
+<script>
+const f = document.getElementById('f');
+const CHAVE = 'contrato_cuidador_v1';
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function dataBR(v){ if(!v) return ''; const [a,m,d]=v.split('-'); return `${d}/${m}/${a}`; }
+function hoje(){ return new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'}); }
+
+function gerar(){
+  const d = Object.fromEntries(new FormData(f));
+  const v = (k, fmt) => { const x = d[k] && String(d[k]).trim(); return x ? esc(fmt ? fmt(x) : x) : `<span class="vazio">[${k}]</span>`; };
+  const opt = (k, txt) => d[k] && d[k].trim() ? txt : '';
+  const meds = (d.a_med||'').trim() ? esc(d.a_med).split('\n').filter(Boolean).map(l=>'• '+l).join('<br>') : v('a_med');
+
+  document.getElementById('doc').innerHTML = `
+<h1>Contrato de Prestação de Serviços de Cuidador Domiciliar</h1>
+
+<p><b>CONTRATANTE:</b> ${v('cte_nome')}, ${v('cte_nac')}, ${v('cte_civil')}, ${v('cte_prof')}, RG nº ${v('cte_rg')}, CPF nº ${v('cte_cpf')}, residente em ${v('cte_end')}, na qualidade de ${v('cte_qual')}${opt('cte_proc', `, nos autos do processo nº ${esc(d.cte_proc)}`)}.</p>
+<p><b>BENEFICIÁRIO:</b> ${v('ben_nome')}, nascido(a) em ${v('ben_nasc', dataBR)}, CPF nº ${v('ben_cpf')}, residente em ${v('ben_end')}, local onde os serviços serão prestados.</p>
+<p><b>CONTRATADA:</b> ${v('cda_razao')}, inscrita no CNPJ sob o nº ${v('cda_cnpj')}, com sede em ${v('cda_end')}, neste ato representada por ${v('cda_rep')}, ${v('cda_cargo')}, tendo como Responsável Técnico(a) ${v('rt_nome')}, COREN-RJ nº ${v('rt_coren')}.</p>
+<p>As partes celebram o presente contrato, regido pelo Código Civil e pelo Código de Defesa do Consumidor (Lei 8.078/1990), mediante as cláusulas seguintes.</p>
+
+<h2>Cláusula 1ª – Do objeto</h2>
+<p>1.1. Prestação, pela CONTRATADA, de serviços de cuidador de pessoa idosa/dependente ao BENEFICIÁRIO, em domicílio, conforme o Plano de Cuidado Individualizado (Anexo I), parte integrante deste contrato.</p>
+<p>1.2. Atividades incluídas: auxílio em higiene pessoal e banho; auxílio na alimentação e hidratação por via oral; mudança de decúbito, transferências e mobilização conforme orientação; oferta de medicação por via oral ou tópica, já prescrita e previamente separada; observação e registro de sinais e intercorrências; acompanhamento e companhia.</p>
+<p>1.3. São vedadas ao cuidador atividades privativas de enfermagem ou de outras profissões, tais como: administração de medicação injetável, por sonda ou inalatória com ajuste de dose; aspiração de vias aéreas; curativos complexos; manipulação de sondas, cateteres, traqueostomia ou ventilação; e qualquer conduta não prevista no Anexo I. Havendo necessidade desses cuidados, a CONTRATADA informará por escrito e oferecerá profissional habilitado, com valor próprio fixado em termo aditivo.</p>
+
+<h2>Cláusula 2ª – Do plano de cuidado e da supervisão técnica</h2>
+<p>2.1. Antes do início, o(a) Responsável Técnico(a) realizará avaliação presencial do BENEFICIÁRIO e elaborará o Anexo I em conjunto com o CONTRATANTE.</p>
+<p>2.2. O Anexo I será revisado a cada 30 (trinta) dias ou sempre que houver alteração clínica, internação ou nova prescrição.</p>
+<p>2.3. O(A) Responsável Técnico(a) realizará visita de supervisão presencial no mínimo ${v('sup')} vez(es) por mês, com relatório escrito entregue ao CONTRATANTE.</p>
+
+<h2>Cláusula 3ª – Dos profissionais</h2>
+<p>3.1. A CONTRATADA alocará cuidadores com certificado de curso de cuidador de idosos, certidão de antecedentes criminais negativa e treinamento específico para o caso do BENEFICIÁRIO.</p>
+<p>3.2. Antes do início, a CONTRATADA apresentará ao CONTRATANTE nome, documento e certificados de cada cuidador escalado. O CONTRATANTE poderá recusar ou pedir a substituição de qualquer profissional, sem necessidade de justificativa e sem custo.</p>
+<p>3.3. O cuidador manterá registro diário de cuidados, com horários de alimentação, eliminações, medicações oferecidas, sinais observados e intercorrências, de livre acesso ao CONTRATANTE e que permanecerá na residência.</p>
+
+<h2>Cláusula 4ª – Da jornada e escala</h2>
+<p>4.1. Modalidade contratada: plantões de ${v('jor_mod')}, nos dias ${v('jor_dias')}, das ${v('jor_ini')} às ${v('jor_fim')}.</p>
+<p>4.2. A escala é acordada por escrito e só poderá ser alterada com concordância do CONTRATANTE e antecedência mínima de 7 (sete) dias.</p>
+<p>4.3. Atrasos superiores a ${v('atr_min')} minutos ou ausências sem substituição serão descontados proporcionalmente do valor mensal.</p>
+
+<h2>Cláusula 5ª – Da substituição e continuidade</h2>
+<p>5.1. Em caso de falta, afastamento, férias ou incompatibilidade, a CONTRATADA providenciará substituto com a mesma qualificação em até ${v('sub_h')} hora(s) do início do plantão, sem custo adicional.</p>
+<p>5.2. A não substituição acarretará desconto em dobro do valor correspondente ao período descoberto, sem prejuízo da Cláusula 12ª.</p>
+
+<h2>Cláusula 6ª – Das intercorrências</h2>
+<p>6.1. Diante de mal-estar, queda, alteração de consciência, dificuldade respiratória ou outro sinal de alarme, o cuidador deverá: (a) acionar o SAMU (192) ou o serviço indicado no Anexo I, havendo risco; (b) comunicar imediatamente o CONTRATANTE e o(a) Responsável Técnico(a); (c) registrar o ocorrido.</p>
+<p>6.2. A CONTRATADA manterá canal de contato disponível 24 horas pelo telefone ${v('cda_tel')}.</p>
+
+<h2>Cláusula 7ª – Do valor e reajuste</h2>
+<p>7.1. Valor mensal de R$ ${v('val')} (${v('val_ext')}).</p>
+<p>7.2. O valor inclui remuneração dos profissionais, encargos, gestão, supervisão técnica, substituições, uniformes, EPIs dos profissionais e custos administrativos.</p>
+<p>7.3. Reajuste anual pelo ${v('indice')}, contado da data de início. Qualquer outro reajuste dependerá de termo aditivo assinado pelas partes.</p>
+<p>7.4. Em caso de internação hospitalar, o CONTRATANTE poderá optar por: (a) suspender o serviço, sem cobrança do período; ou (b) manter acompanhante hospitalar pelo valor de R$ ${v('val_hosp')} por plantão.</p>
+
+<h2>Cláusula 8ª – Do pagamento</h2>
+<p>8.1. Pagamento mensal até o dia ${v('venc')} de cada mês, via ${v('pag')}, mediante emissão de nota fiscal pela CONTRATADA.</p>
+<p>8.2. Em caso de atraso, incidirão multa de 2% (dois por cento) e juros de 1% (um por cento) ao mês, conforme art. 52, §1º, do CDC.</p>
+
+<h2>Cláusula 9ª – Das obrigações da CONTRATADA</h2>
+<p>Além das demais previstas: (a) cumprir o Anexo I; (b) informar o CONTRATANTE sobre qualquer alteração no estado do BENEFICIÁRIO; (c) garantir tratamento respeitoso e digno, nos termos do Estatuto da Pessoa Idosa (Lei 10.741/2003); (d) responder pelos danos causados por seus profissionais ao BENEFICIÁRIO ou ao patrimônio do CONTRATANTE, nos termos do art. 14 do CDC.</p>
+
+<h2>Cláusula 10ª – Das obrigações do CONTRATANTE</h2>
+<p>(a) Fornecer informações de saúde e prescrições atualizadas; (b) disponibilizar ambiente seguro e os materiais listados no Anexo II; (c) efetuar os pagamentos em dia.</p>
+
+<h2>Cláusula 11ª – Dos encargos e da ausência de vínculo</h2>
+<p>11.1. Os profissionais são contratados, remunerados e geridos exclusivamente pela CONTRATADA, inexistindo subordinação ao CONTRATANTE.</p>
+<p>11.2. A CONTRATADA é a única responsável pelos encargos trabalhistas, previdenciários, fiscais e securitários de seus profissionais e obriga-se a ressarcir integralmente o CONTRATANTE por qualquer condenação, acordo, custas ou honorários decorrentes de ação movida por profissional por ela alocado.</p>
+
+<h2>Cláusula 12ª – Da vigência e rescisão</h2>
+<p>12.1. Vigência de ${v('vig')} meses a partir de ${v('dt_ini', dataBR)}, renovável por termo aditivo.</p>
+<p>12.2. Qualquer das partes poderá rescindir este contrato mediante aviso prévio de ${v('aviso')} dias, por escrito, sem multa.</p>
+<p>12.3. A rescisão será imediata, sem multa para a parte inocente, em caso de descumprimento contratual, maus-tratos, negligência ou ausência reiterada de substituição.</p>
+<p>12.4. A CONTRATADA não poderá interromper o serviço sem cumprir integralmente o aviso prévio, sob pena de multa equivalente a 1 (uma) mensalidade, dada a dependência do BENEFICIÁRIO.</p>
+<p>12.5. Valores pagos antecipadamente por período não prestado serão devolvidos proporcionalmente em até 10 (dez) dias.</p>
+
+<h2>Cláusula 13ª – Do sigilo e da LGPD</h2>
+<p>Os dados pessoais e de saúde serão tratados exclusivamente para execução deste contrato, com sigilo, conforme a Lei 13.709/2018. É vedado aos profissionais fotografar, filmar ou divulgar qualquer informação do BENEFICIÁRIO ou da residência.</p>
+
+<h2>Cláusula 14ª – Do foro</h2>
+<p>Fica eleito o foro do domicílio do CONTRATANTE.</p>
+
+<p style="margin-top:20px">${v('cidade')}, ${hoje()}.</p>
+<div class="ass">
+  <div>CONTRATANTE – ${v('cte_nome')}</div>
+  <div>CONTRATADA – ${v('cda_razao')} – ${v('cda_rep')}</div>
+  <div>Responsável Técnico(a) – ${v('rt_nome')} – COREN-RJ ${v('rt_coren')}</div>
+  <div>Testemunha 1 – Nome / CPF</div>
+  <div>Testemunha 2 – Nome / CPF</div>
+</div>
+
+<div class="quebra"></div>
+<h1>Anexo I – Plano de Cuidado Individualizado</h1>
+<p><b>Beneficiário:</b> ${v('ben_nome')}</p>
+<p><b>Diagnósticos/condições:</b> ${v('a_diag')}</p>
+<p><b>Grau de dependência:</b> ${v('a_dep')}</p>
+<p><b>Riscos:</b> ${v('a_risco')}</p>
+<p><b>Dieta:</b> ${v('a_dieta')}</p>
+<p><b>Medicações (oferta oral pelo cuidador):</b><br>${meds}</p>
+<p><b>Mobilização:</b> ${v('a_mob')}</p>
+<p><b>Rotina diária:</b> ${v('a_rot')}</p>
+<p><b>Sinais de alarme:</b> ${v('a_alarme')}</p>
+<p><b>Equipe externa:</b> ${v('a_equipe')}</p>
+<p><b>Contatos de emergência:</b> ${v('a_contato')}</p>
+<div class="ass">
+  <div>Responsável Técnico(a) – ${v('rt_nome')}</div>
+  <div>De acordo – CONTRATANTE</div>
+</div>
+
+<h1 style="margin-top:28px">Anexo II – Materiais fornecidos pelo CONTRATANTE</h1>
+<p>${v('materiais')}</p>`;
+}
+
+function salvar(){ try { localStorage.setItem(CHAVE, JSON.stringify(Object.fromEntries(new FormData(f)))); } catch(e){} }
+function carregar(){
+  try { const d = JSON.parse(localStorage.getItem(CHAVE)||'{}');
+    for (const [k,val] of Object.entries(d)) if (f.elements[k]) f.elements[k].value = val; } catch(e){}
+}
+function limpar(){ if(confirm('Apagar todos os campos?')){ try{localStorage.removeItem(CHAVE);}catch(e){} f.reset(); gerar(); } }
+
+f.addEventListener('input', () => { gerar(); salvar(); });
+carregar(); gerar();
+</script>
+</body>
+</html>
